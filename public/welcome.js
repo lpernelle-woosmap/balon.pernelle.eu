@@ -6,7 +6,8 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 const hasError = new URLSearchParams(location.search).has("error");
 const ASSET_TIMEOUT_MS = 5000;
 
-/** @typedef {{ x: number, y: number, startY: number, delay: number, duration: number,
+/** Positions (x, y, startY) are fractions of the canvas size; size and sway are in CSS pixels.
+ * @typedef {{ x: number, y: number, startY: number, delay: number, duration: number,
  *   size: number, angle: number, spin: number, sway: number, color: string,
  *   points: number[], twinkle: number }} Flake */
 
@@ -19,21 +20,21 @@ function blobPoints() {
   return Array.from({ length: count }, () => rand(0.55, 1));
 }
 
-/** Resting height: dense at the top, thinning out downwards (like the card). */
-function restingY(height) {
-  return height * Math.pow(Math.random(), 2.2) * 0.85;
+/** Resting height (fraction): dense at the top, thinning out downwards (like the card). */
+function restingY() {
+  return Math.pow(Math.random(), 2.2) * 0.85;
 }
 
-/** @param {number} width @param {number} height */
-function createFlakes(width, height) {
-  const count = Math.round((width * height) / 900);
+/** @param {number} area canvas area in CSS pixels */
+function createFlakes(area) {
+  const count = Math.min(Math.round(area / 900), 1500);
   return Array.from({ length: count }, () => {
-    const y = restingY(height);
+    const y = restingY();
     const big = Math.random() < 0.12;
     return {
-      x: rand(0, width),
+      x: Math.random(),
       y,
-      startY: y - rand(height * 0.4, height * 1.1),
+      startY: y - rand(0.4, 1.1),
       delay: rand(0, 1600),
       duration: rand(1400, 2600),
       size: big ? rand(2.5, 5) : rand(0.6, 2.2),
@@ -77,29 +78,37 @@ function drawFlake(ctx, f, x, y, angle, alpha) {
 /** @param {HTMLCanvasElement} canvas */
 function startGoldRain(canvas) {
   const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
+  const start = performance.now();
+  let width = 0;
+  let height = 0;
   /** @type {Flake[]} */
   let flakes = [];
-  let start = performance.now();
 
+  // Keep the drawing buffer the same size as the displayed canvas, so flakes are never stretched,
+  // even if the layout settles after the animation started.
   function resize() {
-    const { width, height } = canvas.getBoundingClientRect();
+    const box = canvas.getBoundingClientRect();
+    if (box.width === width && box.height === height) return;
+    width = box.width;
+    height = box.height;
     const ratio = window.devicePixelRatio || 1;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    flakes = createFlakes(width, height);
+    if (flakes.length === 0 && width > 0) flakes = createFlakes(width * height);
   }
 
   /** @param {number} now */
   function frame(now) {
+    resize();
     const elapsed = reducedMotion || hasError ? Infinity : now - start;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, width, height);
     for (const f of flakes) {
       const t = Math.min(Math.max((elapsed - f.delay) / f.duration, 0), 1);
       if (t === 0) continue;
       const e = easeOut(t);
-      const y = f.startY + (f.y - f.startY) * e;
-      const x = f.x + f.sway * (1 - e) * Math.sin(t * Math.PI * 2);
+      const y = (f.startY + (f.y - f.startY) * e) * height;
+      const x = f.x * width + f.sway * (1 - e) * Math.sin(t * Math.PI * 2);
       const angle = f.angle + f.spin * (1 - e);
       // Once landed, flakes catch the light now and then.
       const shimmer = t === 1 ? 0.75 + 0.25 * Math.sin(now / 700 + f.twinkle) : 1;
@@ -108,12 +117,8 @@ function startGoldRain(canvas) {
     if (!reducedMotion) requestAnimationFrame(frame);
   }
 
-  resize();
-  window.addEventListener("resize", () => {
-    resize();
-    start = -Infinity; // after a resize, show the settled state straight away
-    if (reducedMotion) frame(performance.now());
-  });
+  // Animated frames resize themselves; a static (reduced motion) drawing redraws on resize.
+  if (reducedMotion) new ResizeObserver(() => frame(performance.now())).observe(canvas);
   requestAnimationFrame(frame);
 }
 
@@ -134,6 +139,36 @@ function init() {
   Promise.race([ready, timeout]).then(() => {
     document.body.classList.add("intro");
     startGoldRain(canvas);
+  });
+  setUpLogin();
+}
+
+/**
+ * Logs in without leaving the page, then replaces it with the gallery in the history,
+ * so "back" from the gallery leaves the site instead of returning here.
+ * Without JavaScript the form still posts normally.
+ */
+function setUpLogin() {
+  const form = /** @type {HTMLFormElement} */ (document.querySelector(".welcome-panel form"));
+  const error = /** @type {HTMLElement} */ (document.getElementById("error"));
+  const button = /** @type {HTMLButtonElement} */ (form.querySelector("button"));
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    error.hidden = true;
+    try {
+      const response = await fetch(form.action, { method: "POST", body: new FormData(form) });
+      // The server answers with a redirect: to "/" on success, back to this page on failure.
+      if (new URL(response.url).pathname === "/") {
+        location.replace("/");
+        return;
+      }
+      error.hidden = false;
+    } catch {
+      form.submit();
+    } finally {
+      button.disabled = false;
+    }
   });
 }
 

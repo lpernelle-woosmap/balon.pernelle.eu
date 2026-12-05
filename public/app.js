@@ -81,7 +81,15 @@ function render(sections) {
     gallery.replaceChildren(el("p", { class: "status" }, ["Les photos arrivent bientôt !"]));
     return;
   }
-  nav.replaceChildren(...sections.map((s) => el("a", { href: `#${s.slug}` }, [s.title])));
+  nav.replaceChildren(...sections.map((s) => {
+    const link = el("a", { href: `#${s.slug}` }, [s.title]);
+    // Scroll without adding history entries, so "back" leaves the gallery instead of jumping between sections.
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      document.getElementById(s.slug)?.scrollIntoView({ behavior: "smooth" });
+    });
+    return link;
+  }));
   gallery.replaceChildren(...sections.map(renderSection));
 }
 
@@ -127,6 +135,25 @@ async function saveSlide(button, slide) {
   }
 }
 
+/**
+ * Gives the open viewer its own history entry: the browser/Android "back" closes it
+ * instead of leaving the gallery, and closing it with the UI removes that entry.
+ * @param {PhotoSwipe} pswp
+ */
+function closeOnBack(pswp) {
+  history.pushState({ viewer: true }, "");
+  let closedByBack = false;
+  const onPopState = () => {
+    closedByBack = true;
+    pswp.close();
+  };
+  window.addEventListener("popstate", onPopState, { once: true });
+  pswp.on("close", () => {
+    window.removeEventListener("popstate", onPopState);
+    if (!closedByBack && history.state?.viewer) history.back();
+  });
+}
+
 /** @param {number} index */
 function openViewer(index) {
   const coarse = window.matchMedia("(pointer: coarse)").matches;
@@ -164,13 +191,14 @@ function openViewer(index) {
       },
     });
   });
+  closeOnBack(pswp);
   pswp.init();
 }
 
 async function init() {
   const response = await fetch("/photos/manifest.json", { cache: "no-cache" });
   if (response.status === 401) {
-    location.href = "/login.html";
+    location.replace("/login.html");
     return;
   }
   if (response.status === 404) return render([]);
