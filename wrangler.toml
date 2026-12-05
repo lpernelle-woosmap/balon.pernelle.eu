@@ -1,0 +1,8 @@
+# Cloudflare Pages project (personal account, see package.json "deploy").
+name = "balon-pernelle"
+pages_build_output_dir = "public"
+compatibility_date = "2026-10-01"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "balon-wedding-photos"
