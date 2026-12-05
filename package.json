@@ -1,0 +1,23 @@
+{
+  "name": "balon-pernelle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "deploy": "CLOUDFLARE_ACCOUNT_ID=baa6d2f9903c5ed1e8d5a7d7c2d982c4 wrangler pages deploy",
+    "photos:prepare": "node --experimental-strip-types --no-warnings scripts/prepare-photos.ts",
+    "photos:upload": "node --experimental-strip-types --no-warnings scripts/upload-photos.ts",
+    "typecheck": "tsc -p . && tsc -p scripts",
+    "test": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "photoswipe": "^5.4.4",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  }
+}

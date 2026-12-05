@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Merci — Maéva & Léo</title>
+  <meta property="og:title" content="Merci — Maéva & Léo">
+  <meta property="og:description" content="Les photos de notre mariage du 5 septembre 2026.">
+  <meta property="og:image" content="https://balon.pernelle.eu/assets/og.jpg">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" as="image" href="/assets/cover-1400.webp" imagesrcset="/assets/cover-800.webp 800w, /assets/cover-1400.webp 1400w" imagesizes="(orientation: portrait) 100vw, 60vh">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/welcome.js" defer></script>
+</head>
+<body class="welcome-page">
+  <div class="welcome-backdrop" aria-hidden="true"></div>
+
+  <main class="welcome">
+    <figure class="card">
+      <img class="card-photo" src="/assets/cover-1400.webp"
+           srcset="/assets/cover-800.webp 800w, /assets/cover-1400.webp 1400w"
+           sizes="(orientation: portrait) 100vw, 60vh"
+           alt="Maéva et Léo s'enlacent dans les vignes au coucher du soleil">
+      <canvas class="gold-rain" aria-hidden="true"></canvas>
+      <svg class="merci" viewBox="0 0 600 260" role="img" aria-label="Merci">
+        <defs>
+          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8a6420"/>
+            <stop offset="0.35" stop-color="#f6dc8a"/>
+            <stop offset="0.5" stop-color="#fff4c9"/>
+            <stop offset="0.65" stop-color="#d4a843"/>
+            <stop offset="1" stop-color="#8a6420"/>
+            <animateTransform attributeName="gradientTransform" type="translate"
+                              values="-1 0; 1 0" dur="4s" begin="6s" repeatCount="indefinite"/>
+          </linearGradient>
+          <!-- Soft-edged band sweeping left to right: reveals the word as if written. -->
+          <linearGradient id="feather">
+            <stop offset="0.8" stop-color="#fff"/>
+            <stop offset="1" stop-color="#000"/>
+          </linearGradient>
+          <mask id="reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="260">
+            <rect class="reveal-band" x="-720" y="0" width="720" height="260" fill="url(#feather)"/>
+          </mask>
+        </defs>
+        <g mask="url(#reveal)">
+          <text class="merci-text" x="300" y="170" text-anchor="middle">Merci</text>
+        </g>
+        <line class="merci-line" x1="255" y1="222" x2="345" y2="222"/>
+      </svg>
+    </figure>
+
+    <section class="welcome-panel">
+      <p class="eyebrow">5 septembre 2026 · Château de Granoupiac</p>
+      <h1 class="names">Maéva <svg class="heart" viewBox="0 0 24 22" role="img" aria-label="et"><path d="M12 20.5S2.5 14.3 2.5 7.6A4.9 4.9 0 0 1 12 5.4a4.9 4.9 0 0 1 9.5 2.2C21.5 14.3 12 20.5 12 20.5Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg> Léo</h1>
+      <p>Merci d'avoir partagé cette journée avec nous.<br>Retrouvez toutes les photos du mariage.</p>
+      <form method="post" action="/api/login">
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <p id="error" class="error" hidden>Mot de passe incorrect, réessayez.</p>
+        <button class="btn" type="submit">Voir les photos</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
