@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildManifest, contentType, findSections, isPhotoFile, keys, photoId, runPool } from "../scripts/lib";
+import {
+  buildManifest, contentType, findSections, isExcluded, isPhotoFile, keys, photoId, readRepoJson, runPool,
+  withoutExcluded, type Exclusions, type SectionConfig,
+} from "../scripts/lib";
 
 const config = [
   { folder: "A", slug: "a", title: "Alpha" },
@@ -28,6 +31,32 @@ describe("buildManifest", () => {
   });
   it("uses the configured title", () => {
     expect(buildManifest(config, [built("a")]).sections[0].title).toBe("Alpha");
+  });
+});
+
+describe("exclusions", () => {
+  const excluded: Exclusions = { a: ["p1"] };
+  const photo = (id: string) => ({ id, file: `${id}.jpg`, width: 1, height: 1 });
+
+  it("flags a listed photo", () => expect(isExcluded(excluded, "a", "p1")).toBe(true));
+  it("keeps the same id in another section", () => expect(isExcluded(excluded, "b", "p1")).toBe(false));
+  it("drops the excluded photos of a section", () => {
+    const section = { slug: "a", title: "Alpha", photos: [photo("p1"), photo("p2")] };
+    expect(withoutExcluded(section, excluded).photos.map((p) => p.id)).toEqual(["p2"]);
+  });
+  it("leaves a section without exclusions untouched", () => {
+    const section = { slug: "b", title: "Beta", photos: [photo("p1")] };
+    expect(withoutExcluded(section, excluded).photos).toHaveLength(1);
+  });
+});
+
+describe("repository JSON files", () => {
+  it("reads sections.json", async () => {
+    expect((await readRepoJson<SectionConfig[]>("sections.json")).map((s) => s.slug)).toContain("ceremonie");
+  });
+  it("only excludes photos of known sections", async () => {
+    const slugs = (await readRepoJson<SectionConfig[]>("sections.json")).map((s) => s.slug);
+    expect(Object.keys(await readRepoJson<Exclusions>("excluded.json")).filter((s) => !slugs.includes(s))).toEqual([]);
   });
 });
 

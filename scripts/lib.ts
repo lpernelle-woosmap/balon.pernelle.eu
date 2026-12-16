@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 export const PHOTO_ROOT = process.env.PHOTO_ROOT ?? "/Volumes/Extreme SSD/perso/photo_wedding";
@@ -29,6 +30,23 @@ export interface SectionManifest {
 
 export interface Manifest {
   sections: SectionManifest[];
+}
+
+/** Photo ids removed from the gallery, by section slug (excluded.json). */
+export type Exclusions = Record<string, string[]>;
+
+/** Reads a JSON file at the repository root. */
+export async function readRepoJson<T>(name: string): Promise<T> {
+  return JSON.parse(await readFile(new URL(`../${name}`, import.meta.url), "utf8")) as T;
+}
+
+export function isExcluded(excluded: Exclusions, slug: string, id: string): boolean {
+  return excluded[slug]?.includes(id) ?? false;
+}
+
+/** Drops the excluded photos of a built section. */
+export function withoutExcluded(section: SectionManifest, excluded: Exclusions): SectionManifest {
+  return { ...section, photos: section.photos.filter((p) => !isExcluded(excluded, section.slug, p.id)) };
 }
 
 /** Keeps JPEG files, skipping hidden and macOS "._" resource-fork files. */
