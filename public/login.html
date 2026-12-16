@@ -59,7 +59,9 @@
       <p>Merci d'avoir partagé cette journée avec nous.<br>Retrouvez toutes les photos du mariage.</p>
       <form method="post" action="/api/login">
         <label for="password">Mot de passe</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <!-- Text input masked in CSS rather than type="password", so browsers do not offer to save the shared password. -->
+        <input id="password" name="password" class="secret" type="text" autocomplete="off" autocapitalize="none"
+               autocorrect="off" spellcheck="false" required>
         <p id="error" class="error" hidden>Mot de passe incorrect, réessayez.</p>
         <button class="btn" type="submit">Voir les photos</button>
       </form>

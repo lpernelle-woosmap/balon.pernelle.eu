@@ -223,6 +223,8 @@ a { color: inherit; }
   background: rgba(255, 255, 255, 0.08);
 }
 .welcome-panel input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+/* Hides the typed characters like a password field. */
+.welcome-panel input.secret { -webkit-text-security: disc; }
 .welcome-panel .btn { margin-top: 0.4rem; background: linear-gradient(135deg, #b8862d, #e8c65a 50%, #b8862d); color: #2a1e10; }
 .welcome-panel .btn:hover { filter: brightness(1.08); }
 .error { color: #ffb4a8; }
