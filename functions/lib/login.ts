@@ -7,13 +7,19 @@ function redirect(request: Request, path: string, cookie?: string): Response {
   return new Response(null, { status: 303, headers });
 }
 
-/** Handles the login form: sets the session cookie or sends back to the form with an error. */
-export async function handleLogin(request: Request, env: Env, now: number): Promise<Response> {
+/**
+ * Handles the login form: sets the session cookie or sends back to the form with an error.
+ * `onSuccess` is called once the password has been accepted.
+ */
+export async function handleLogin(
+  request: Request, env: Env, now: number, onSuccess: () => void = () => undefined,
+): Promise<Response> {
   const form = await request.formData().catch(() => null);
   const password = form?.get("password");
   if (typeof password !== "string" || !(await passwordMatches(password.trim(), env.SITE_PASSWORD))) {
     return redirect(request, "/login.html?error=1");
   }
+  onSuccess();
   return redirect(request, "/", sessionCookie(await createSessionToken(env.SESSION_SECRET, now)));
 }
 

@@ -58,6 +58,8 @@ function renderSection(section) {
       thumbCropped: true,
       original: url.original(section.slug, photo),
       file: photo.file,
+      section: section.slug,
+      id: photo.id,
     }) - 1;
     const tile = el("button", { class: "tile", style: `--r:${(photo.width / photo.height).toFixed(4)}` }, [img]);
     tile.addEventListener("click", () => openViewer(index));
@@ -154,6 +156,39 @@ function closeOnBack(pswp) {
   });
 }
 
+/** A photo counts as looked at once it has stayed on screen this long, not when it is swiped past. */
+const VIEW_DELAY_MS = 1000;
+/** Photos already reported since the page was loaded: one count per photo and per visit. */
+const reportedViews = new Set();
+
+/**
+ * Tells the server a photo was looked at. Statistics only: failures are ignored.
+ * @param {{ section: string, id: string }} slide
+ */
+function reportView(slide) {
+  const key = `${slide.section}/${slide.id}`;
+  if (reportedViews.has(key)) return;
+  reportedViews.add(key);
+  fetch("/api/view", {
+    method: "POST",
+    keepalive: true,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ section: slide.section, photo: slide.id }),
+  }).catch(() => undefined);
+}
+
+/** @param {PhotoSwipe} pswp */
+function trackViews(pswp) {
+  let timer = 0;
+  // "change" also fires for the first photo, when the viewer opens.
+  pswp.on("change", () => {
+    clearTimeout(timer);
+    const slide = /** @type {any} */ (pswp.currSlide?.data);
+    if (slide) timer = setTimeout(() => reportView(slide), VIEW_DELAY_MS);
+  });
+  pswp.on("close", () => clearTimeout(timer));
+}
+
 /** @param {number} index */
 function openViewer(index) {
   const coarse = window.matchMedia("(pointer: coarse)").matches;
@@ -192,6 +227,7 @@ function openViewer(index) {
     });
   });
   closeOnBack(pswp);
+  trackViews(pswp);
   pswp.init();
 }
 

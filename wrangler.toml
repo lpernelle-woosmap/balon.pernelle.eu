@@ -6,3 +6,10 @@ compatibility_date = "2026-10-01"
 [[r2_buckets]]
 binding = "PHOTOS"
 bucket_name = "balon-wedding-photos"
+
+# Visit statistics, see migrations/ and the "stats:*" scripts in package.json.
+[[d1_databases]]
+binding = "STATS"
+database_name = "balon-stats"
+database_id = "7365446a-36b7-4e47-954b-eb235718f120"
+migrations_dir = "migrations"

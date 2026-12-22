@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { isValidSessionToken } from "../functions/lib/auth";
 import type { Env } from "../functions/lib/env";
 import { handleLogin, handleLogout } from "../functions/lib/login";
@@ -26,6 +26,16 @@ describe("handleLogin", () => {
   it("does not set a cookie on failure", async () => {
     const response = await handleLogin(loginRequest(), env, NOW);
     expect(response.headers.get("Set-Cookie")).toBeNull();
+  });
+  it("reports a successful login", async () => {
+    const onSuccess = vi.fn();
+    await handleLogin(loginRequest(env.SITE_PASSWORD), env, NOW, onSuccess);
+    expect(onSuccess).toHaveBeenCalledOnce();
+  });
+  it("does not report a failed login", async () => {
+    const onSuccess = vi.fn();
+    await handleLogin(loginRequest("nope"), env, NOW, onSuccess);
+    expect(onSuccess).not.toHaveBeenCalled();
   });
   it("handles a body that is not a form", async () => {
     const request = new Request("https://site.test/api/login", { method: "POST", body: "{}" });

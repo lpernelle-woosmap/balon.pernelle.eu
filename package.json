@@ -7,6 +7,9 @@
     "deploy": "CLOUDFLARE_ACCOUNT_ID=baa6d2f9903c5ed1e8d5a7d7c2d982c4 wrangler pages deploy",
     "photos:prepare": "node --experimental-strip-types --no-warnings scripts/prepare-photos.ts",
     "photos:upload": "node --experimental-strip-types --no-warnings scripts/upload-photos.ts",
+    "stats:migrate": "CLOUDFLARE_ACCOUNT_ID=baa6d2f9903c5ed1e8d5a7d7c2d982c4 wrangler d1 migrations apply balon-stats --remote",
+    "stats:logins": "CLOUDFLARE_ACCOUNT_ID=baa6d2f9903c5ed1e8d5a7d7c2d982c4 wrangler d1 execute balon-stats --remote --command \"SELECT at, city, country, device FROM logins ORDER BY at DESC LIMIT 200\"",
+    "stats:photos": "CLOUDFLARE_ACCOUNT_ID=baa6d2f9903c5ed1e8d5a7d7c2d982c4 wrangler d1 execute balon-stats --remote --command \"SELECT section, photo, SUM(kind = 'save') AS saves, SUM(kind = 'open') AS opens FROM photo_events GROUP BY section, photo ORDER BY saves DESC, opens DESC LIMIT 40\"",
     "typecheck": "tsc -p . && tsc -p scripts",
     "test": "vitest run --coverage"
   },
